@@ -11,18 +11,6 @@ const Container = styled.div`
 `;
 
 export default Container;
-/* Add responsive styles */
-Container.defaultProps = {
-  theme: {
-    layout: {
-      maxWidth: "1200px",
-      padding: "1rem",
-      gap: "1.5rem",
-      mobilePadding: "0.5rem",
-      tabletPadding: "1rem",
-    },
-  },
-};
 
 const ResponsiveContainer = styled(Container)`
   @media (max-width: 768px) {

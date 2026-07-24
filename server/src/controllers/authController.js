@@ -131,8 +131,6 @@ exports.protect = (required = false) => {
       token = req.cookies.jwt;
     }
 
-    console.log("Token received:", token); // Debug log
-
     // If no token and authentication is required
     if (!token && required) {
       return next(
@@ -150,7 +148,6 @@ exports.protect = (required = false) => {
 
     // 2) Verification token
     const decoded = await promisify(jwt.verify)(token, process.env.JWT_SECRET);
-    console.log("Decoded token:", decoded); // Debug log
 
     // 3) Check if user still exists
     const currentUser = await User.findById(decoded.id);
@@ -176,7 +173,6 @@ exports.protect = (required = false) => {
     // Set user data and continue
     req.user = currentUser;
     res.locals.user = currentUser;
-    console.log("req.user set to:", req.user._id); // Debug log
     next();
   });
 };

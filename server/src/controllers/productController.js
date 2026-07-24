@@ -37,7 +37,7 @@ const upload = multer({
   limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
 });
 
-exports.uploadProductImages = upload.fields([
+exports.uploadProductImagesMiddleware = upload.fields([
   { name: "images", maxCount: 10 },
   { name: "thumbnail", maxCount: 1 },
 ]);
@@ -497,7 +497,6 @@ exports.updateProduct = catchAsync(async (req, res, next) => {
         try {
           await unlink(path.join(__dirname, `../public/img/products/${image}`));
         } catch (err) {
-          console.error(`Error deleting image ${image}:`, err);
         }
       }),
     );
@@ -656,7 +655,6 @@ exports.deleteProductPermanently = catchAsync(async (req, res, next) => {
         try {
           await unlink(imagePath);
         } catch (err) {
-          console.error(`Error deleting image ${image}:`, err);
         }
       }),
     );
@@ -671,7 +669,6 @@ exports.deleteProductPermanently = catchAsync(async (req, res, next) => {
     try {
       await unlink(thumbnailPath);
     } catch (err) {
-      console.error("Error deleting thumbnail:", err);
     }
   }
 
@@ -876,12 +873,9 @@ exports.updateProductVariant = catchAsync(async (req, res, next) => {
   const { productId, variantId } = req.params;
   const { name, price, stock, sku, attributes } = req.body;
 
-  console.log("Updating variant:", { productId, variantId, body: req.body });
-
   // 1) Find the product
   const product = await Product.findById(productId);
   if (!product) {
-    console.log("Product not found:", productId);
     return next(new AppError("Product not found", 404));
   }
 
@@ -899,14 +893,6 @@ exports.updateProductVariant = catchAsync(async (req, res, next) => {
   }
 
   if (variantIndex === -1) {
-    console.log(
-      "Variant not found. Available variant IDs:",
-      product.variants.map((v) => ({
-        id: v._id,
-        idString: v._id ? v._id.toString() : "null",
-        name: v.name,
-      })),
-    );
     return next(new AppError(`Variant not found with ID: ${variantId}`, 404));
   }
 
@@ -946,7 +932,6 @@ exports.updateProductVariant = catchAsync(async (req, res, next) => {
   const updatedVariantFromDb = updatedProduct.variants.id(variantId);
 
   if (!updatedVariantFromDb) {
-    console.error("Failed to retrieve updated variant after save");
     return next(new AppError("Error updating variant", 500));
   }
 
@@ -1071,7 +1056,6 @@ exports.getProductAnalytics = catchAsync(async (req, res, next) => {
       { $sort: { date: 1 } },
     ]);
   } catch (error) {
-    console.error("Error fetching sales data:", error);
     // Continue with empty sales data if there's an error
     salesData = [];
   }

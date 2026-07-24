@@ -15,7 +15,6 @@
     "@tanstack/react-query-devtools": "^5.85.5",
     "axios": "^1.11.0",
     "clsx": "^2.1.1",
-    "clx": "^1.0.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "react-hook-form": "^7.62.0",

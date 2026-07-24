@@ -146,8 +146,6 @@ exports.createOrder = catchAsync(async (req, res, next) => {
 
 exports.getAllOrders = catchAsync(async (req, res, next) => {
   const filter = {};
-  console.log(req.user);
-  console.log(req.user.role);
   // For non-admin users, restrict to their own orders
   if (!req.user || req.user.role !== "seller") {
     if (req.user) {

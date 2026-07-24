@@ -42,8 +42,8 @@ export default function ProductItem({ product }) {
   const navigate = useNavigate();
   return (
     <StyledCard>
-      <ProductImage src={product.image} alt={product.name} />
-      <ProductName>{product.name}</ProductName>
+      <ProductImage src={product.image} alt={product.title} />
+      <ProductName>{product.title}</ProductName>
       <ProductPrice>${product.price}</ProductPrice>
       <ButtonsContainer>
         <Button

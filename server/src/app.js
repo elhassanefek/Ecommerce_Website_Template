@@ -48,7 +48,7 @@ app.use(cookieParser());
 const limiter = rateLimit({
   max: 100,
   windowMS: 60 * 60 * 1000,
-  message: "Too many reqauests from this IP, please try again in an hour",
+  message: "Too many requests from this IP, please try again in an hour",
 });
 
 app.use("/api", limiter);
@@ -82,7 +82,6 @@ app.use(hpp());
 // Test middleware
 app.use((req, res, next) => {
   req.requestTime = new Date().toISOString();
-  console.log(req.cookies);
   next();
 });
 

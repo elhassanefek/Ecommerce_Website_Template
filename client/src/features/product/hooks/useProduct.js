@@ -11,4 +11,5 @@ export function useProduct(productId) {
     queryFn: () => getProduct(productId),
     enabled: !!productId,
   });
+  return { product, isLoading, error };
 }
