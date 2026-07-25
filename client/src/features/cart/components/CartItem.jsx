@@ -58,9 +58,9 @@ const CartItem = ({ item }) => {
       <ItemInfo>
         <Title>{item.title}</Title>
         <QuantityControls>
-          <Button onClick={() => dispatch(incrementItem(item.id))}>-</Button>
+          <Button onClick={() => dispatch(decrementItem(item.id))}>-</Button>
           <span>{item.qty}</span>
-          <Button onClick={() => dispatch(decrementItem(item.id))}>+</Button>
+          <Button onClick={() => dispatch(incrementItem(item.id))}>+</Button>
         </QuantityControls>
         <Price>
           {item.qty} x ${item.price}

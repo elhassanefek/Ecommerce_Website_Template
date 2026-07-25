@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { getOrderById } from "../../../services/orderService";
+import { getOrder } from "../../../services/orderService";
 
 export function useOrder(orderId) {
   const {
@@ -8,8 +8,8 @@ export function useOrder(orderId) {
     error,
   } = useQuery({
     queryKey: ["order", orderId],
-    queryFn: () => getOrderById(orderId),
-    enabled: !!orderId, // only fetch if orderId exists
+    queryFn: () => getOrder(orderId),
+    enabled: !!orderId,
     staleTime: 1000 * 60 * 2,
     retry: 1,
   });

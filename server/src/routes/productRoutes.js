@@ -1,17 +1,8 @@
 const express = require("express");
 const productController = require("../controllers/productController");
 const authController = require("../controllers/authController");
-const upload = require("../utils/multer");
 
 const router = express.Router();
-
-// Multer upload configurations
-const uploadProductImages = upload.fields([
-  { name: "thumbnail", maxCount: 1 },
-  { name: "images", maxCount: 10 },
-]);
-
-const uploadSingleImage = upload.single("image");
 
 // ======================
 // PUBLIC ROUTES
@@ -45,7 +36,7 @@ router.get(
 router.use(authController.restrictTo("admin"));
 
 // Create a new product
-router.post("/", uploadProductImages, productController.createProduct);
+router.post("/", productController.uploadProductImagesMiddleware, productController.createProduct);
 
 router.get("/inactive/list", productController.getInactiveProducts);
 
@@ -56,7 +47,7 @@ router.patch("/bulk/update", productController.bulkUpdateProducts);
 // GET /:id is already defined in public routes
 router
   .route("/:id")
-  .patch(uploadProductImages, productController.updateProduct)
+  .patch(productController.uploadProductImagesMiddleware, productController.updateProduct)
   .delete(productController.deleteProduct);
 
 router
@@ -78,7 +69,7 @@ router.post(
   "/:id/images",
   authController.protect,
   authController.restrictTo("admin"),
-  uploadProductImages,
+  productController.uploadProductImagesMiddleware,
   productController.resizeProductImages,
   productController.uploadProductImages,
 );

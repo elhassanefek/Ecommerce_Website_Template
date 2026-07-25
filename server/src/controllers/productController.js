@@ -1266,20 +1266,6 @@ exports.bulkUpdateStatus = catchAsync(async (req, res, next) => {
     },
   );
 
-  // Log the bulk update
-  await ProductAudit.insertMany(
-    productIds.map((productId) => ({
-      product: productId,
-      action: "bulk-update",
-      user: req.user?.id,
-      changes: { status },
-      ipAddress: req.ip,
-      userAgent: req.get("user-agent"),
-      reason: req.body.reason,
-      notes: `Bulk updated status to ${status}`,
-    })),
-  );
-
   res.status(200).json({
     status: "success",
     data: {

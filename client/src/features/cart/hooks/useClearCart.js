@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { clearCart } from "../../../services/cartService";
 
-export function UseClearCart(cartItems) {
+export function useClearCart() {
   const queryClient = useQueryClient();
   const { mutate: clearAll, isLoading: isClearing } = useMutation({
     mutationFn: clearCart,

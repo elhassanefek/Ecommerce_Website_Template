@@ -3,8 +3,8 @@ const factory = require("./handlerFactory");
 
 exports.setProdUserIds = (req, res, next) => {
   // Allow nested routes
-  if (!req.body.product) req.body.tour = req.params.productId;
-  if (!req.body.product) req.body.user = req.user.id;
+  if (!req.body.product) req.body.product = req.params.productId;
+  if (!req.body.user) req.body.user = req.user.id;
   next();
 };
 

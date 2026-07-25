@@ -9,7 +9,8 @@ const StyledConfirmPlaceOrder = styled.div`
   gap: 1.2rem;
 
   & p {
-    color: var(--color-grey-500);
+    color: ${({ theme }) => theme.colors.text};
+    opacity: 0.7;
     margin-bottom: 1.2rem;
   }
 
@@ -59,14 +60,14 @@ function ConfirmPlaceOrder({
 
       <div>
         <Button
-          variation="secondary"
+          $variation="secondary"
           onClick={onCloseModel}
           disabled={disabled}
         >
           Cancel
         </Button>
         <Button
-          variation="primary"
+          $variation="primary"
           onClick={handleConfirmAndClose}
           disabled={disabled}
         >

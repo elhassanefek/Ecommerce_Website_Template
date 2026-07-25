@@ -84,7 +84,7 @@ function CheckoutForm({ product }) {
 
   const onSubmit = (data) => {
     const payload = {
-      productId: "68bf4323cf0ce7abbb768226",
+      productId: product?._id || product?.id,
       quantity: data.quantity || 1,
       fullName: data.fullName,
       phone: data.phone,

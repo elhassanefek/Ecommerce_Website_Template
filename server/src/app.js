@@ -4,11 +4,12 @@ const morgan = require("morgan");
 const rateLimit = require("express-rate-limit");
 const helmet = require("helmet");
 const mongoSanitize = require("express-mongo-sanitize");
-const xss = require("xss-clean");
 const hpp = require("hpp");
 const cookieParser = require("cookie-parser");
 const cors = require("cors");
 const AppError = require("./utils/AppError");
+const logger = require("./utils/logger");
+const requestId = require("./middleware/requestId");
 
 const userRouter = require("./routes/userRoutes");
 const productRouter = require("./routes/productRoutes");
@@ -19,21 +20,20 @@ const cartRouter = require("./routes/cartRoutes");
 
 const app = express();
 
+app.use(requestId);
 app.use(express.static(path.join(__dirname, "public")));
 app.use(helmet());
 
+const allowedOrigins = process.env.ALLOWED_ORIGINS
+  ? process.env.ALLOWED_ORIGINS.split(",")
+  : ["http://localhost:5173", "http://localhost:3000"];
+
 app.use(
   cors({
-    origin: [
-      "http://localhost:3000",
-      "http://localhost:5173",
-      "http://localhost:4000",
-      "http://localhost:5174",
-      "http://localhost:5175",
-    ], // Add your frontend URLs
+    origin: allowedOrigins,
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
+    allowedHeaders: ["Content-Type", "Authorization", "X-Request-Id"],
   }),
 );
 
@@ -41,7 +41,7 @@ if (process.env.NODE_ENV === "development") {
   app.use(morgan("dev"));
 }
 
-app.use(express.json());
+app.use(express.json({ limit: "10kb" }));
 app.use(express.urlencoded({ extended: true, limit: "10kb" }));
 app.use(cookieParser());
 
@@ -53,39 +53,19 @@ const limiter = rateLimit({
 
 app.use("/api", limiter);
 
-// app.use(mongoSanitize());
-// app.use((req, res, next) => {
-//   // Basic sanitization without modifying read-only properties
-//   const sanitizeObject = (obj) => {
-//     if (obj && typeof obj === "object") {
-//       Object.keys(obj).forEach((key) => {
-//         if (key.includes("$") || key.includes(".")) {
-//           delete obj[key];
-//         } else if (typeof obj[key] === "object" && obj[key] !== null) {
-//           sanitizeObject(obj[key]);
-//         }
-//       });
-//     }
-//   };
+app.use(
+  mongoSanitize({
+    replaceWith: "_",
+  }),
+);
 
-//   // Only sanitize body (not query which is read-only)
-//   if (req.body) {
-//     sanitizeObject(req.body);
-//   }
-
-//   next();
-// });
-
-// app.use(xss());
 app.use(hpp());
 
-// Test middleware
 app.use((req, res, next) => {
   req.requestTime = new Date().toISOString();
   next();
 });
 
-// API routes
 app.use("/api/v1/users", userRouter);
 app.use("/api/v1/products", productRouter);
 app.use("/api/v1/orders", orderRouter);
@@ -93,9 +73,37 @@ app.use("/api/v1/reviews", reviewRouter);
 app.use("/api/v1/customers", customerRouter);
 app.use("/api/v1/cart", cartRouter);
 
-// 404 handler for unhandled routes
-// Replace app.all("*", ...) with app.use:
 app.use((req, res, next) => {
   next(new AppError(`Can't find ${req.originalUrl} on this server!`, 404));
 });
+
+const globalErrorHandler = (err, req, res, next) => {
+  err.statusCode = err.statusCode || 500;
+  err.status = err.status || "error";
+
+  if (process.env.NODE_ENV === "development") {
+    res.status(err.statusCode).json({
+      status: err.status,
+      error: err,
+      message: err.message,
+      stack: err.stack,
+    });
+  } else {
+    if (err.isOperational) {
+      res.status(err.statusCode).json({
+        status: err.status,
+        message: err.message,
+      });
+    } else {
+      logger.error("Unexpected error:", err);
+      res.status(500).json({
+        status: "error",
+        message: "Something went wrong",
+      });
+    }
+  }
+};
+
+app.use(globalErrorHandler);
+
 module.exports = app;

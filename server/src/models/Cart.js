@@ -264,7 +264,7 @@ cartSchema.methods.removeItem = async function (itemId) {
   });
 
   if (itemIndex === -1) {
-    return next(new AppError("Item not found in cart", 404));
+    throw new AppError("Item not found in cart", 404);
   }
 
   this.items.splice(itemIndex, 1);

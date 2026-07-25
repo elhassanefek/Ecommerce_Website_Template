@@ -123,6 +123,20 @@ const orderSchema = new mongoose.Schema(
     invoiceURL: String,
     refundedAt: Date,
     refundReason: String,
+    logs: [
+      {
+        action: String,
+        performedBy: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "User",
+        },
+        details: String,
+        timestamp: {
+          type: Date,
+          default: Date.now,
+        },
+      },
+    ],
   },
   { timestamps: true },
 );

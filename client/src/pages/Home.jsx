@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { NavLink, ResponsiveNavBar } from "../ui/NavBar";
 
 import { ResponsiveContainer } from "../ui/Container";
@@ -10,6 +10,18 @@ import { useProducts } from "../features/product/hooks/useProducts";
 function Home() {
   const [query, setQuery] = useState("");
   const { products } = useProducts();
+
+  const filteredProducts = useMemo(() => {
+    if (!products || !query.trim()) return products;
+    const q = query.toLowerCase();
+    return products.filter(
+      (p) =>
+        p.title?.toLowerCase().includes(q) ||
+        p.category?.toLowerCase().includes(q) ||
+        p.description?.toLowerCase().includes(q),
+    );
+  }, [products, query]);
+
   return (
     <>
       <ResponsiveNavBar>
@@ -20,7 +32,7 @@ function Home() {
       </ResponsiveNavBar>
 
       <ResponsiveContainer>
-        <ProductGrid products={products} />
+        <ProductGrid products={filteredProducts} />
       </ResponsiveContainer>
     </>
   );

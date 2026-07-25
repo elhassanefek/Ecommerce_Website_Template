@@ -1090,97 +1090,6 @@ exports.getOrdersCountByStatus = catchAsync(async (req, res, next) => {
 });
 
 exports.getTopSellingProducts = catchAsync(async (req, res, next) => {
-  const limit = Number(req.query.limit) || 10;
-
-  const topProducts = await Order.aggregate([
-    { $match: { isPaid: true } },
-    { $unwind: "$orderItems" },
-    {
-      $group: {
-        _id: "$orderItems.product",
-        totalQuantity: { $sum: { $toInt: "$orderItems.quantity" } },
-        totalRevenue: { $sum: "$orderItems.price" },
-      },
-    },
-    {
-      $lookup: {
-        from: "products",
-        localField: "_id",
-        foreignField: "_id",
-        as: "productDetails",
-      },
-    },
-    { $unwind: "$productDetails" },
-    {
-      $project: {
-        productId: "$_id",
-        name: "$productDetails.name",
-        image: "$productDetails.image",
-        totalQuantity: 1,
-        totalRevenue: 1,
-      },
-    },
-    { $sort: { totalQuantity: -1, totalRevenue: -1 } },
-    { $limit: limit },
-  ]);
-
-  if (!topProducts.length) {
-    return next(new AppError("No product sales found.", 404));
-  }
-
-  res.status(200).json({
-    status: "success",
-    results: topProducts.length,
-    data: topProducts,
-  });
-});
-
-exports.getTopCustomers = catchAsync(async (req, res, next) => {
-  const limit = Number(req.query.limit) || 10;
-
-  const topUsers = await Order.aggregate([
-    { $match: { isPaid: true } },
-    {
-      $group: {
-        _id: "$user",
-        totalSpent: { $sum: "$totalAmount" },
-        ordersCount: { $sum: 1 },
-      },
-    },
-    {
-      $lookup: {
-        from: "users",
-        localField: "_id",
-        foreignField: "_id",
-        as: "userDetails",
-      },
-    },
-    { $unwind: "$userDetails" },
-    {
-      $project: {
-        userId: "$_id",
-        name: "$userDetails.name",
-        email: "$userDetails.email",
-        totalSpent: 1,
-        ordersCount: 1,
-      },
-    },
-    { $sort: { totalSpent: -1 } },
-    { $limit: limit },
-  ]);
-
-  if (!topUsers.length) {
-    return next(new AppError("No user spending data found.", 404));
-  }
-
-  res.status(200).json({
-    status: "success",
-    results: topUsers.length,
-    data: topUsers,
-  });
-});
-
-exports.getTopSellingProducts = catchAsync(async (req, res, next) => {
   const { limit = 10, startDate, endDate } = req.query;
 
   const dateFilter = {};
@@ -1303,41 +1212,6 @@ exports.getMostReviewedProducts = catchAsync(async (req, res, next) => {
   });
 });
 
-// Estimate: average order value × purchase frequency × customer lifespan
-exports.getCustomerLifetimeValue = catchAsync(async (req, res, next) => {
-  const customers = await User.find({ role: "user" }).lean();
-  const orders = await Order.find({ isPaid: true }).populate("user");
-
-  const clvData = customers.map((user) => {
-    const userOrders = orders.filter(
-      (o) => o.user?._id.toString() === user._id.toString(),
-    );
-    const totalSpent = userOrders.reduce((sum, o) => sum + o.totalAmount, 0);
-    const avgOrderValue = userOrders.length
-      ? totalSpent / userOrders.length
-      : 0;
-    const purchaseFrequency = userOrders.length;
-    const estimatedLifespan = 2;
-
-    return {
-      userId: user._id,
-      name: user.name,
-      email: user.email,
-      clv: Number(
-        (avgOrderValue * purchaseFrequency * estimatedLifespan).toFixed(2),
-      ),
-    };
-  });
-
-  clvData.sort((a, b) => b.clv - a.clv);
-
-  res.status(200).json({
-    status: "success",
-    results: clvData.length,
-    data: clvData,
-  });
-});
-
 exports.getAvgTimeBetweenOrders = catchAsync(async (req, res, next) => {
   const orders = await Order.find({ isPaid: true })
     .sort("createdAt")
@@ -1369,45 +1243,6 @@ exports.getAvgTimeBetweenOrders = catchAsync(async (req, res, next) => {
       };
     })
     .filter(Boolean);
-
-  res.status(200).json({ status: "success", data: result });
-});
-
-exports.getProductReturnRate = catchAsync(async (req, res, next) => {
-  const totalSoldItems = await Order.aggregate([
-    { $match: { isPaid: true } },
-    { $unwind: "$orderItems" },
-    {
-      $group: {
-        _id: "$orderItems.product",
-        sold: { $sum: "$orderItems.quantity" },
-      },
-    },
-  ]);
-
-  const returnedItems = await Return.aggregate([
-    { $unwind: "$items" },
-    {
-      $group: {
-        _id: "$items.product",
-        returned: { $sum: "$items.quantity" },
-      },
-    },
-  ]);
-
-  const returnMap = {};
-  returnedItems.forEach((r) => (returnMap[r._id.toString()] = r.returned));
-
-  const result = totalSoldItems.map((item) => {
-    const returned = returnMap[item._id.toString()] || 0;
-    const rate = (returned / item.sold) * 100;
-    return {
-      productId: item._id,
-      sold: item.sold,
-      returned,
-      returnRate: Number(rate.toFixed(2)),
-    };
-  });
 
   res.status(200).json({ status: "success", data: result });
 });
