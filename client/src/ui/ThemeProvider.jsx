@@ -5,7 +5,7 @@ const ThemeProvider = ({ children }) => {
   // const theme = useSelector((state) => state.theme);
 
   return (
-    <StyledThemeProvider theme={themes[1]}>{children}</StyledThemeProvider>
+    <StyledThemeProvider theme={themes[0]}>{children}</StyledThemeProvider>
   );
 };
 
