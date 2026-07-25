@@ -31,7 +31,7 @@ A full-stack ecommerce template with React frontend and Express/MongoDB backend.
 ### 1. Clone & Install
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/elhassanefek/Ecommerce_Website_Template
 cd Ecommerce_Website_Template
 
 # Install server dependencies
