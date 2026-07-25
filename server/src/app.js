@@ -7,6 +7,8 @@ const mongoSanitize = require("express-mongo-sanitize");
 const hpp = require("hpp");
 const cookieParser = require("cookie-parser");
 const cors = require("cors");
+const swaggerUi = require("swagger-ui-express");
+const swaggerSpec = require("./config/swagger");
 const AppError = require("./utils/AppError");
 const logger = require("./utils/logger");
 const requestId = require("./middleware/requestId");
@@ -65,6 +67,11 @@ app.use((req, res, next) => {
   req.requestTime = new Date().toISOString();
   next();
 });
+
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
+  customCss: ".swagger-ui .topbar { display: none }",
+  customSiteTitle: "Ecommerce API Docs",
+}));
 
 app.use("/api/v1/users", userRouter);
 app.use("/api/v1/products", productRouter);
