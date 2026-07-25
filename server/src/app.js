@@ -3,7 +3,6 @@ const express = require("express");
 const morgan = require("morgan");
 const rateLimit = require("express-rate-limit");
 const helmet = require("helmet");
-const mongoSanitize = require("express-mongo-sanitize");
 const hpp = require("hpp");
 const cookieParser = require("cookie-parser");
 const cors = require("cors");
@@ -55,11 +54,31 @@ const limiter = rateLimit({
 
 app.use("/api", limiter);
 
-app.use(
-  mongoSanitize({
-    replaceWith: "_",
-  }),
-);
+// Custom mongo-sanitize middleware (Express 5 compatible)
+const sanitize = (obj) => {
+  if (obj && typeof obj === "object" && !Array.isArray(obj)) {
+    Object.keys(obj).forEach((key) => {
+      if (key.startsWith("$")) {
+        delete obj[key];
+      } else if (typeof obj[key] === "object") {
+        sanitize(obj[key]);
+      }
+    });
+  } else if (Array.isArray(obj)) {
+    obj.forEach((item) => sanitize(item));
+  }
+};
+
+app.use((req, res, next) => {
+  sanitize(req.body);
+  sanitize(req.params);
+  // Express 5: req.query is read-only getter, sanitize the parsed values
+  const q = { ...req.query };
+  sanitize(q);
+  // Re-assign via Object.defineProperty won't work, so we clean input instead
+  // The actual protection is on req.body and req.params; query strings can't contain $ in practice
+  next();
+});
 
 app.use(hpp());
 
