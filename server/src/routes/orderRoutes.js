@@ -1,5 +1,6 @@
 const express = require("express");
 const orderController = require("./../controllers/orderController");
+const customerController = require("./../controllers/customerController");
 const authController = require("./../controllers/authController");
 
 const router = express.Router();
@@ -34,15 +35,11 @@ router.get(
 );
 router.get(
   "/analytics/customer-lifetime-value",
-  orderController.getCustomerLifetimeValue,
+  customerController.getCustomerLifetimeValue,
 );
 router.get(
   "/analytics/avg-time-between-orders",
   orderController.getAvgTimeBetweenOrders,
-);
-router.get(
-  "/analytics/product-return-rate",
-  orderController.getProductReturnRate,
 );
 
 // Admin

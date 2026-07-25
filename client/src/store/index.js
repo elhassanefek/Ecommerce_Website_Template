@@ -14,9 +14,15 @@ const cartPersistConfig = {
   whitelist: ["items", "totalQuantity", "totalPrice"],
 };
 
+const authPersistConfig = {
+  key: "auth",
+  storage,
+  whitelist: ["user", "token", "isGuest"],
+};
+
 const store = configureStore({
   reducer: {
-    auth: authReducer,
+    auth: persistReducer(authPersistConfig, authReducer),
     cart: persistReducer(cartPersistConfig, cartReducer),
     theme: themeReducer,
     checkout: checkoutReducer,

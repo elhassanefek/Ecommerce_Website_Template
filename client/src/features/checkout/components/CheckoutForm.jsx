@@ -1,6 +1,9 @@
 import { useForm } from "react-hook-form";
 import styled from "styled-components";
 import { useCreateOrder } from "../../order/hooks/useCreateOrder";
+import { useDispatch } from "react-redux";
+import { clearCart } from "../../cart/cartSlice";
+import { useNavigate } from "react-router-dom";
 
 const FormWrapper = styled.form`
   display: flex;
@@ -50,6 +53,7 @@ const SubmitBtn = styled.button`
     background: ${({ theme }) => theme.colors.secondary};
   }
 `;
+
 const Select = styled.select`
   width: 100%;
   border: 1px solid #ddd;
@@ -64,9 +68,6 @@ const Select = styled.select`
     border-color: ${({ theme }) => theme.colors.primary};
     box-shadow: 0 0 4px ${({ theme }) => theme.colors.primary}33;
   }
-
-  background: ${({ theme }) => theme.colors.primary};
-  color: ${({ theme }) => theme.colors.text};
 `;
 
 const Option = styled.option`
@@ -74,12 +75,22 @@ const Option = styled.option`
   background-color: ${({ theme }) => theme.cards.default.backgroundColor};
 `;
 
+const SuccessMsg = styled.div`
+  text-align: center;
+  padding: 2rem;
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+`;
+
 function CheckoutForm({ product }) {
   const { register, formState, handleSubmit, watch } = useForm();
   const { createOrder, isCreating } = useCreateOrder();
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { errors } = formState;
 
-  // Watch payment method to conditionally show fields
   const paymentMethod = watch("paymentMethod");
 
   const onSubmit = (data) => {
@@ -96,20 +107,24 @@ function CheckoutForm({ product }) {
       guestEmail: data.guestEmail || "",
       guestName: data.fullName,
       paymentMethod: data.paymentMethod,
-      provider: data.paymentMethod === "cash" ? "cash" : data.provider,
-      paymentID: data.paymentMethod === "cash" ? "" : data.paymentID,
+      provider: data.paymentMethod === "cod" ? "cash" : data.provider,
+      paymentID: data.paymentMethod === "cod" ? "" : data.paymentID,
       payerEmail:
-        data.paymentMethod === "cash" ? data.guestEmail : data.payerEmail,
+        data.paymentMethod === "cod" ? data.guestEmail : data.payerEmail,
       card: data.paymentMethod === "card" ? data.card : "",
-      receiptUrl: data.paymentMethod === "cash" ? "" : data.receiptUrl,
+      receiptUrl: data.paymentMethod === "cod" ? "" : data.receiptUrl,
     };
 
-    createOrder(payload);
+    createOrder(payload, {
+      onSuccess: () => {
+        dispatch(clearCart());
+        navigate("/order-history", { replace: true });
+      },
+    });
   };
 
   return (
     <FormWrapper onSubmit={handleSubmit(onSubmit)}>
-      {/* Shipping Fields */}
       <div>
         <Label htmlFor="fullName">Full Name</Label>
         <Input
@@ -177,13 +192,11 @@ function CheckoutForm({ product }) {
         <Input type="text" id="notes" {...register("notes")} />
       </div>
 
-      {/* Guest Checkout */}
       <div>
         <Label htmlFor="guestEmail">Email (for guests)</Label>
         <Input type="email" id="guestEmail" {...register("guestEmail")} />
       </div>
 
-      {/* Payment */}
       <div>
         <Label htmlFor="paymentMethod">Payment Method</Label>
         <Select
@@ -191,7 +204,7 @@ function CheckoutForm({ product }) {
           {...register("paymentMethod", { required: true })}
         >
           <Option value="">Select Method</Option>
-          <Option value="cash">Cash on Delivery</Option>
+          <Option value="cod">Cash on Delivery</Option>
           <Option value="paypal">PayPal</Option>
           <Option value="stripe">Stripe</Option>
           <Option value="card">Card</Option>
@@ -201,8 +214,7 @@ function CheckoutForm({ product }) {
         )}
       </div>
 
-      {/* Conditional Payment Fields */}
-      {paymentMethod && paymentMethod !== "cash" && (
+      {paymentMethod && paymentMethod !== "cod" && (
         <>
           <div>
             <Label htmlFor="provider">Payment Provider</Label>
@@ -263,7 +275,6 @@ function CheckoutForm({ product }) {
         </>
       )}
 
-      {/* Quantity */}
       <div>
         <Label htmlFor="quantity">Quantity</Label>
         <Input

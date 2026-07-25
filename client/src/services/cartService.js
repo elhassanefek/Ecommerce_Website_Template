@@ -1,26 +1,26 @@
-import apiClient from "./apiClient";
+import customerapiClient from "./apiClientv1";
 
 export const getCart = async () => {
-  const { data } = await apiClient.get("/cart");
-  return data;
+  const res = await customerapiClient.get("/cart");
+  return res.data;
 };
 
 export const addToCart = async (item) => {
-  const { data } = await apiClient.post("/cart", item);
-  return data;
+  const res = await customerapiClient.post("/cart", item);
+  return res.data;
 };
 
-export const removeFromCart = async (productId) => {
-  const { data } = await apiClient.delete(`/cart/${productId}`);
-  return data;
+export const removeFromCart = async (itemId) => {
+  const res = await customerapiClient.delete(`/cart/items/${itemId}`);
+  return res.data;
 };
 
 export const clearCart = async () => {
-  const { data } = await apiClient.delete("/cart");
-  return data;
+  const res = await customerapiClient.delete("/cart");
+  return res.data;
 };
 
-export const updateCartItem = async ({ productId, quantity }) => {
-  const { data } = await apiClient.patch(`/cart/${productId}`, { quantity });
-  return data;
+export const updateCartItem = async ({ itemId, quantity }) => {
+  const res = await customerapiClient.patch(`/cart/items/${itemId}`, { quantity });
+  return res.data;
 };

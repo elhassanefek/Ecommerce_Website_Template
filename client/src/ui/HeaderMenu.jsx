@@ -1,8 +1,7 @@
 import styled from "styled-components";
-import { HiOutlineUser } from "react-icons/hi2";
 import { useNavigate } from "react-router-dom";
-import { useSelector, useDispatch } from "react-redux";
-import { logout } from "../features/auth/authSlice";
+import { useSelector } from "react-redux";
+import { useLogout } from "../features/auth/hooks/useLogout";
 
 const StyledHeaderMenu = styled.ul`
   display: flex;
@@ -10,46 +9,44 @@ const StyledHeaderMenu = styled.ul`
   list-style: none;
   margin: 0;
   padding: 0;
+  align-items: center;
 `;
 
-const MenuButton = styled.button`
+const NavBtn = styled.button`
   background: none;
   border: none;
-  padding: 0.6rem;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  padding: 0.5rem 0.8rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
   cursor: pointer;
+  color: ${({ theme }) => theme.colors.text};
   transition: background-color 0.2s;
 
   &:hover {
     background-color: ${({ theme }) =>
       theme.cards.highlighted.backgroundColor};
   }
-
-  & svg {
-    width: 2.2rem;
-    height: 2.2rem;
-    color: ${({ theme }) => theme.colors.text};
-  }
 `;
 
 function HeaderMenu() {
   const navigate = useNavigate();
-  const dispatch = useDispatch();
-  const { user } = useSelector((state) => state.auth);
+  const { logout: logoutUser } = useLogout();
+  const { user, isGuest } = useSelector((state) => state.auth);
+  const isLoggedIn = user && !isGuest;
 
   return (
     <StyledHeaderMenu>
       <li>
-        <MenuButton onClick={() => navigate("/order-history")}>
-          <HiOutlineUser />
-        </MenuButton>
+        <NavBtn onClick={() => navigate("/order-history")}>Orders</NavBtn>
       </li>
-      {user && (
+      {isLoggedIn ? (
         <li>
-          <MenuButton onClick={() => dispatch(logout())}>Logout</MenuButton>
+          <NavBtn onClick={() => logoutUser()}>Logout</NavBtn>
+        </li>
+      ) : (
+        <li>
+          <NavBtn onClick={() => navigate("/login")}>Login</NavBtn>
         </li>
       )}
     </StyledHeaderMenu>

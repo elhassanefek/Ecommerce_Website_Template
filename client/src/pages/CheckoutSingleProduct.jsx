@@ -1,15 +1,14 @@
 import { useParams } from "react-router-dom";
 
 import BuySingleProduct from "../features/checkout/components/BuySingleProduct";
-import { useProducts } from "../features/product/hooks/useProducts";
+import { useProduct } from "../features/product/hooks/useProduct";
 import Spinner from "../ui/Spinner";
 function CheckoutSingleProduct() {
   const { productId } = useParams();
+  const { product, isLoading, error } = useProduct(productId);
 
-  const { products, isLoading, error } = useProducts();
   if (isLoading) return <Spinner />;
-  if (error) return <p>error</p>;
-  const product = products.find((prod) => prod.id === Number(productId));
+  if (error) return <p>Failed to load product.</p>;
 
   return <BuySingleProduct product={product} />;
 }
